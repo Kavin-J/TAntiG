@@ -2,24 +2,24 @@ import { createTheme } from '@mui/material/styles';
 
 const theme = createTheme({
     palette: {
-        primary: {
-            main: '#22d3ee', // Cyan-400
-            light: '#67e8f9', // Cyan-300
-            dark: '#0891b2',  // Cyan-600
-            contrastText: '#ffffff',
-        },
-        secondary: {
-            main: '#0ea5e9', // Sky-500
-        },
-        error: {
-            main: '#ef4444',
-        },
-        warning: {
-            main: '#f59e0b',
-        },
-        success: {
-            main: '#10b981',
-        },
+        // primary: {
+        //     main: '#22d3ee', // Cyan-400
+        //     light: '#67e8f9', // Cyan-300
+        //     dark: '#0891b2',  // Cyan-600
+        //     contrastText: '#ffffff',
+        // },
+        // secondary: {
+        //     main: '#0ea5e9', // Sky-500
+        // },
+        // error: {
+        //     main: '#ef4444',
+        // },
+        // warning: {
+        //     main: '#f59e0b',
+        // },
+        // success: {
+        //     main: '#10b981',
+        // },
         text: {
             primary: '#0f172a', // Slate-900
             secondary: '#64748b', // Slate-500

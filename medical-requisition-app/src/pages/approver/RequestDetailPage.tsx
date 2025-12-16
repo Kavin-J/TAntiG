@@ -3,10 +3,10 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { requisitionService } from '../../services/requisitionService';
 import type { Requisition } from '../../types';
 import {
-    Box, Typography, Paper, Grid, Button,
-    TextField, CircularProgress, Chip,
-    Table, TableHead, TableBody, TableRow, TableCell,
-    TableContainer, Alert, Stack, Divider, IconButton
+    Box, Typography, Paper, Button, TextField,
+    CircularProgress, Chip, Table, TableHead,
+    TableBody, TableRow, TableCell, TableContainer,
+    Alert, Stack
 } from '@mui/material';
 import {
     ArrowBack as ArrowBackIcon,

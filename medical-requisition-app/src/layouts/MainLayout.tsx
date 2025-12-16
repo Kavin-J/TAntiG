@@ -3,7 +3,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { logout } from '../features/auth/authSlice';
 import {
     AppBar, Toolbar, Button, IconButton,
-    Typography, Box, Container, Avatar,
+    Typography, Box, Container,
     Menu, MenuItem, Drawer, List, ListItem,
     ListItemButton, ListItemIcon, ListItemText
 } from '@mui/material';
@@ -59,6 +59,8 @@ export default function MainLayout() {
             case 'APPROVER':
                 return [
                     { label: 'Dashboard', path: '/approver', icon: DashboardIcon },
+                    { label: 'Equipment', path: '/approver/equipment', icon: EquipmentIcon },
+                    { label: 'Users', path: '/approver/users', icon: PeopleIcon },
                     { label: 'History', path: '/approver/history', icon: DescriptionIcon },
                 ];
             case 'ADMIN':

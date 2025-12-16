@@ -36,7 +36,7 @@ const MOCK_EQUIPMENT: Equipment[] = [
         name: 'Pulse Oximeter',
         category: 'Diagnostic',
         description: 'Fingertip pulse oximeter for SpO2 measurement.',
-        imageUrl: 'https://images.unsplash.com/photo-1583912267550-d417cb3d46cb?auto=format&fit=crop&q=80&w=400',
+        imageUrl: 'https://images.unsplash.com/photo-1615486511262-c7b5c7f42b14?q=80&w=1332&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
         stock: 5,
         unit: 'pcs',
         status: 'LOW_STOCK'

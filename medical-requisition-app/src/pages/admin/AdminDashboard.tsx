@@ -1,90 +1,124 @@
 import { useNavigate } from 'react-router-dom';
-import { Stethoscope, User, FileText, Database, Activity } from 'lucide-react';
-// import type { Requisition } from '../../types'; // Removed unused type
+import {
+    Box, Typography, Grid, Card, CardContent,
+    Button, Stack, Paper, Avatar
+} from '@mui/material';
+import {
+    Person as PersonIcon,
+    Storage as StorageIcon,
+    Description as DescriptionIcon,
+    Timeline as ActivityIcon,
+    MedicalServices as MedicalIcon,
+    SupervisorAccount as ManageAccountsIcon
+} from '@mui/icons-material';
 
 export default function AdminDashboard() {
     const navigate = useNavigate();
 
     return (
-        <div className="space-y-6">
-            <div>
-                <h1 className="text-2xl font-bold text-slate-800">Admin Overview</h1>
-                <p className="text-slate-500">System statistics and management.</p>
-            </div>
+        <Box sx={{ mb: 4 }}>
+            <Box sx={{ mb: 4 }}>
+                <Typography variant="h4" fontWeight="bold">Admin Overview</Typography>
+                <Typography variant="body1" color="text.secondary">System statistics and management.</Typography>
+            </Box>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <Grid container spacing={3} sx={{ mb: 3 }}>
                 {/* Stat Cards */}
-                <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-                    <div>
-                        <p className="text-sm font-medium text-slate-500">Total Users</p>
-                        <h3 className="text-2xl font-bold text-slate-900 mt-1">3</h3>
-                    </div>
-                    <div className="p-3 bg-blue-50 text-blue-600 rounded-lg">
-                        <User className="w-6 h-6" />
-                    </div>
-                </div>
-                <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-                    <div>
-                        <p className="text-sm font-medium text-slate-500">Equipment Types</p>
-                        <h3 className="text-2xl font-bold text-slate-900 mt-1">6</h3>
-                    </div>
-                    <div className="p-3 bg-emerald-50 text-emerald-600 rounded-lg">
-                        <Database className="w-6 h-6" />
-                    </div>
-                </div>
-                <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-                    <div>
-                        <p className="text-sm font-medium text-slate-500">Total Requests</p>
-                        <h3 className="text-2xl font-bold text-slate-900 mt-1">3</h3>
-                    </div>
-                    <div className="p-3 bg-amber-50 text-amber-600 rounded-lg">
-                        <FileText className="w-6 h-6" />
-                    </div>
-                </div>
-            </div>
+                <Grid size={{ xs: 12, md: 4 }}>
+                    <Card variant="outlined" sx={{ borderRadius: 2 }}>
+                        <CardContent sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Box>
+                                <Typography variant="subtitle2" color="text.secondary" fontWeight="500">Total Users</Typography>
+                                <Typography variant="h4" fontWeight="bold">3</Typography>
+                            </Box>
+                            <Avatar sx={{ bgcolor: 'primary.light', color: 'primary.main', width: 48, height: 48, borderRadius: 2 }} variant="rounded">
+                                <PersonIcon />
+                            </Avatar>
+                        </CardContent>
+                    </Card>
+                </Grid>
+                <Grid size={{ xs: 12, md: 4 }}>
+                    <Card variant="outlined" sx={{ borderRadius: 2 }}>
+                        <CardContent sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Box>
+                                <Typography variant="subtitle2" color="text.secondary" fontWeight="500">Equipment Types</Typography>
+                                <Typography variant="h4" fontWeight="bold">6</Typography>
+                            </Box>
+                            <Avatar sx={{ bgcolor: 'secondary.light', color: 'secondary.main', width: 48, height: 48, borderRadius: 2 }} variant="rounded">
+                                <StorageIcon />
+                            </Avatar>
+                        </CardContent>
+                    </Card>
+                </Grid>
+                <Grid size={{ xs: 12, md: 4 }}>
+                    <Card variant="outlined" sx={{ borderRadius: 2 }}>
+                        <CardContent sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Box>
+                                <Typography variant="subtitle2" color="text.secondary" fontWeight="500">Total Requests</Typography>
+                                <Typography variant="h4" fontWeight="bold">3</Typography>
+                            </Box>
+                            <Avatar sx={{ bgcolor: 'warning.light', color: 'warning.main', width: 48, height: 48, borderRadius: 2 }} variant="rounded">
+                                <DescriptionIcon />
+                            </Avatar>
+                        </CardContent>
+                    </Card>
+                </Grid>
+            </Grid>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-                    <h3 className="font-semibold text-slate-800 mb-4 flex items-center">
-                        <Activity className="w-5 h-5 mr-2 text-primary-500" />
-                        Quick Actions
-                    </h3>
-                    <div className="space-y-3">
-                        <button
-                            onClick={() => navigate('/admin/equipment')}
-                            className="w-full flex items-center justify-between p-4 rounded-lg border border-slate-100 bg-slate-50 hover:bg-slate-100 transition-colors text-left"
-                        >
-                            <span className="font-medium text-slate-700">Manage Equipment</span>
-                            <Stethoscope className="w-5 h-5 text-slate-400" />
-                        </button>
-                        <button
-                            onClick={() => navigate('/admin/users')}
-                            className="w-full flex items-center justify-between p-4 rounded-lg border border-slate-100 bg-slate-50 hover:bg-slate-100 transition-colors text-left"
-                        >
-                            <span className="font-medium text-slate-700">Manage Users</span>
-                            <User className="w-5 h-5 text-slate-400" />
-                        </button>
-                    </div>
-                </div>
+            <Grid container spacing={3}>
+                <Grid size={{ xs: 12, md: 6 }}>
+                    <Paper sx={{ p: 3, borderRadius: 2, height: '100%' }} elevation={0} variant="outlined">
+                        <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+                            <ActivityIcon sx={{ color: 'primary.main', mr: 1 }} />
+                            <Typography variant="h6" fontWeight="600">Quick Actions</Typography>
+                        </Box>
+                        <Stack spacing={2}>
+                            <Button
+                                fullWidth
+                                variant="outlined"
+                                onClick={() => navigate('/admin/equipment')}
+                                startIcon={<MedicalIcon />}
+                                sx={{ justifyContent: 'flex-start', py: 1.5, px: 2, borderColor: 'divider', color: 'text.primary', '&:hover': { bgcolor: 'grey.50', borderColor: 'primary.main' } }}
+                            >
+                                <Box sx={{ textAlign: 'left', flexGrow: 1 }}>
+                                    <Typography variant="subtitle2">Manage Equipment</Typography>
+                                </Box>
+                            </Button>
+                            <Button
+                                fullWidth
+                                variant="outlined"
+                                onClick={() => navigate('/admin/users')}
+                                startIcon={<ManageAccountsIcon />}
+                                sx={{ justifyContent: 'flex-start', py: 1.5, px: 2, borderColor: 'divider', color: 'text.primary', '&:hover': { bgcolor: 'grey.50', borderColor: 'primary.main' } }}
+                            >
+                                <Box sx={{ textAlign: 'left', flexGrow: 1 }}>
+                                    <Typography variant="subtitle2">Manage Users</Typography>
+                                </Box>
+                            </Button>
+                        </Stack>
+                    </Paper>
+                </Grid>
 
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-                    <h3 className="font-semibold text-slate-800 mb-4">System Status</h3>
-                    <div className="space-y-4">
-                        <div className="flex items-center justify-between text-sm">
-                            <span className="text-slate-500">System Healthy</span>
-                            <span className="text-emerald-600 font-medium">100%</span>
-                        </div>
-                        <div className="flex items-center justify-between text-sm">
-                            <span className="text-slate-500">Database Connection</span>
-                            <span className="text-emerald-600 font-medium">Active</span>
-                        </div>
-                        <div className="flex items-center justify-between text-sm">
-                            <span className="text-slate-500">Last Backup</span>
-                            <span className="text-slate-700 font-medium">2 hours ago</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                <Grid size={{ xs: 12, md: 6 }}>
+                    <Paper sx={{ p: 3, borderRadius: 2, height: '100%' }} elevation={0} variant="outlined">
+                        <Typography variant="h6" fontWeight="600" gutterBottom>System Status</Typography>
+                        <Stack spacing={2} sx={{ mt: 2 }}>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <Typography variant="body2" color="text.secondary">System Healthy</Typography>
+                                <Typography variant="body2" fontWeight="600" color="success.main">100%</Typography>
+                            </Box>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <Typography variant="body2" color="text.secondary">Database Connection</Typography>
+                                <Typography variant="body2" fontWeight="600" color="success.main">Active</Typography>
+                            </Box>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <Typography variant="body2" color="text.secondary">Last Backup</Typography>
+                                <Typography variant="body2" fontWeight="600">2 hours ago</Typography>
+                            </Box>
+                        </Stack>
+                    </Paper>
+                </Grid>
+            </Grid>
+        </Box>
     );
 }

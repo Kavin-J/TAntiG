@@ -2,8 +2,20 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { equipmentService } from '../../services/equipmentService';
 import type { Equipment } from '../../types';
-import { Plus, Edit2, Trash2, Search, Loader2, X } from 'lucide-react';
-import { cn } from '../../lib/cn';
+import {
+    Box, Typography, Button, TextField, InputAdornment,
+    Table, TableBody, TableCell, TableContainer, TableHead,
+    TableRow, Paper, IconButton, Chip, Avatar, Dialog,
+    DialogTitle, DialogContent, DialogActions, Grid,
+    FormControl, InputLabel, Select, MenuItem, CircularProgress
+} from '@mui/material';
+import {
+    Add as PlusIcon,
+    Edit as EditIcon,
+    Delete as TrashIcon,
+    Search as SearchIcon,
+    Close as CloseIcon
+} from '@mui/icons-material';
 
 export default function EquipmentManagementPage() {
     const [items, setItems] = useState<Equipment[]>([]);
@@ -79,151 +91,201 @@ export default function EquipmentManagementPage() {
     );
 
     return (
-        <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-800">Equipment Management</h1>
-                    <p className="text-slate-500">Add, edit, or remove medical equipment.</p>
-                </div>
-                <button
+        <Box sx={{ mb: 4 }}>
+            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { sm: 'center' }, gap: 2, mb: 4 }}>
+                <Box>
+                    <Typography variant="h4" fontWeight="bold">Equipment Management</Typography>
+                    <Typography variant="body1" color="text.secondary">Add, edit, or remove medical equipment.</Typography>
+                </Box>
+                <Button
+                    variant="contained"
+                    startIcon={<PlusIcon />}
                     onClick={() => openModal()}
-                    className="flex items-center px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors font-medium shadow-sm"
                 >
-                    <Plus className="w-5 h-5 mr-2" />
                     Add Equipment
-                </button>
-            </div>
+                </Button>
+            </Box>
 
             {/* Search */}
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm relative">
-                <Search className="absolute left-7 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
-                <input
-                    type="text"
+            <Paper sx={{ p: 2, mb: 4, borderRadius: 2 }} elevation={0} variant="outlined">
+                <TextField
+                    fullWidth
                     placeholder="Search equipment..."
-                    className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition-all"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon color="action" />
+                            </InputAdornment>
+                        ),
+                    }}
+                    size="small"
                 />
-            </div>
+            </Paper>
 
             {/* Table */}
             {loading ? (
-                <div className="flex justify-center py-12">
-                    <Loader2 className="w-8 h-8 text-primary-500 animate-spin" />
-                </div>
+                <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+                    <CircularProgress />
+                </Box>
             ) : (
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-slate-200">
-                            <thead className="bg-slate-50">
-                                <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Name/Category</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
-                                    <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Stock</th>
-                                    <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-slate-200">
-                                {filteredItems.map((item) => (
-                                    <tr key={item.id} className="hover:bg-slate-50">
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <div className="flex items-center">
-                                                <img src={item.imageUrl} alt="" className="h-10 w-10 rounded-full object-cover mr-3 bg-slate-100" />
-                                                <div>
-                                                    <div className="text-sm font-medium text-slate-900">{item.name}</div>
-                                                    <div className="text-xs text-slate-500">{item.category}</div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <span className={cn(
-                                                "px-2 inline-flex text-xs leading-5 font-semibold rounded-full",
-                                                item.status === 'AVAILABLE' ? "bg-green-100 text-green-800" :
-                                                    item.status === 'LOW_STOCK' ? "bg-yellow-100 text-yellow-800" :
-                                                        "bg-red-100 text-red-800"
-                                            )}>
-                                                {item.status}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm text-slate-500">
-                                            {item.stock} {item.unit}
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <button onClick={() => openModal(item)} className="text-primary-600 hover:text-primary-900 mr-4">
-                                                <Edit2 className="w-4 h-4" />
-                                            </button>
-                                            <button onClick={() => handleDelete(item.id)} className="text-red-600 hover:text-red-900">
-                                                <Trash2 className="w-4 h-4" />
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                <TableContainer component={Paper} elevation={0} variant="outlined" sx={{ borderRadius: 2 }}>
+                    <Table sx={{ minWidth: 650 }}>
+                        <TableHead sx={{ bgcolor: 'grey.50' }}>
+                            <TableRow>
+                                <TableCell>Name/Category</TableCell>
+                                <TableCell>Status</TableCell>
+                                <TableCell align="right">Stock</TableCell>
+                                <TableCell align="right">Actions</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {filteredItems.map((item) => (
+                                <TableRow key={item.id} sx={{ '&:hover': { bgcolor: 'grey.50' } }}>
+                                    <TableCell>
+                                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                            <Avatar
+                                                src={item.imageUrl}
+                                                alt={item.name}
+                                                variant="rounded"
+                                                sx={{ mr: 2, bgcolor: 'grey.100' }}
+                                            />
+                                            <Box>
+                                                <Typography variant="body2" fontWeight="600">{item.name}</Typography>
+                                                <Typography variant="caption" color="text.secondary">{item.category}</Typography>
+                                            </Box>
+                                        </Box>
+                                    </TableCell>
+                                    <TableCell>
+                                        <Chip
+                                            label={item.status.replace('_', ' ')}
+                                            size="small"
+                                            color={item.status === 'AVAILABLE' ? 'success' : item.status === 'LOW_STOCK' ? 'warning' : 'error'}
+                                            variant="outlined" // Using semi-transparent bg effect
+                                            sx={{
+                                                fontWeight: 600,
+                                                bgcolor: item.status === 'AVAILABLE' ? 'success.50' : item.status === 'LOW_STOCK' ? 'warning.50' : 'error.50',
+                                                border: 'none',
+                                                color: item.status === 'AVAILABLE' ? 'success.dark' : item.status === 'LOW_STOCK' ? 'warning.dark' : 'error.dark'
+                                            }}
+                                        />
+                                    </TableCell>
+                                    <TableCell align="right">
+                                        <Typography variant="body2">{item.stock} {item.unit}</Typography>
+                                    </TableCell>
+                                    <TableCell align="right">
+                                        <IconButton size="small" color="primary" onClick={() => openModal(item)}>
+                                            <EditIcon fontSize="small" />
+                                        </IconButton>
+                                        <IconButton size="small" color="error" onClick={() => handleDelete(item.id)}>
+                                            <TrashIcon fontSize="small" />
+                                        </IconButton>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
             )}
 
             {/* Modal */}
-            {isModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                    <div className="bg-white rounded-xl shadow-xl w-full max-w-lg p-6 animate-in zoom-in-95 duration-200">
-                        <div className="flex justify-between items-center mb-6">
-                            <h3 className="text-lg font-bold text-slate-800">{editingItem ? 'Edit Equipment' : 'Add New Equipment'}</h3>
-                            <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600">
-                                <X className="w-5 h-5" />
-                            </button>
-                        </div>
-
-                        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="col-span-2">
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Name</label>
-                                    <input {...register('name', { required: true })} className="w-full p-2 border rounded-md" />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Category</label>
-                                    <select {...register('category')} className="w-full p-2 border rounded-md bg-white">
-                                        <option value="Diagnostic">Diagnostic</option>
-                                        <option value="PPE">PPE</option>
-                                        <option value="Surgical">Surgical</option>
-                                        <option value="First Aid">First Aid</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>
-                                    <select {...register('status')} className="w-full p-2 border rounded-md bg-white">
-                                        <option value="AVAILABLE">Available</option>
-                                        <option value="LOW_STOCK">Low Stock</option>
-                                        <option value="OUT_OF_STOCK">Out of Stock</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Stock</label>
-                                    <input type="number" {...register('stock', { required: true })} className="w-full p-2 border rounded-md" />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Unit</label>
-                                    <input {...register('unit', { required: true })} className="w-full p-2 border rounded-md" />
-                                </div>
-                                <div className="col-span-2">
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Image URL</label>
-                                    <input {...register('imageUrl')} className="w-full p-2 border rounded-md" placeholder="https://..." />
-                                </div>
-                                <div className="col-span-2">
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
-                                    <textarea {...register('description')} rows={3} className="w-full p-2 border rounded-md" />
-                                </div>
-                            </div>
-
-                            <div className="pt-4 flex justify-end space-x-3">
-                                <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg font-medium">Cancel</button>
-                                <button type="submit" className="px-4 py-2 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700">Save Changes</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-        </div>
+            <Dialog
+                open={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                maxWidth="sm"
+                fullWidth
+            >
+                <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    {editingItem ? 'Edit Equipment' : 'Add New Equipment'}
+                    <IconButton onClick={() => setIsModalOpen(false)} size="small">
+                        <CloseIcon />
+                    </IconButton>
+                </DialogTitle>
+                <form onSubmit={handleSubmit(onSubmit)}>
+                    <DialogContent dividers>
+                        <Grid container spacing={2}>
+                            <Grid size={{ xs: 12 }}>
+                                <TextField
+                                    fullWidth
+                                    label="Name"
+                                    {...register('name', { required: true })}
+                                    size="small"
+                                />
+                            </Grid>
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <FormControl fullWidth size="small">
+                                    <InputLabel>Category</InputLabel>
+                                    <Select
+                                        label="Category"
+                                        defaultValue="Diagnostic" // Need to handle default properly with RHF usually, but native select was used before.
+                                        {...register('category')}
+                                    >
+                                        <MenuItem value="Diagnostic">Diagnostic</MenuItem>
+                                        <MenuItem value="PPE">PPE</MenuItem>
+                                        <MenuItem value="Surgical">Surgical</MenuItem>
+                                        <MenuItem value="First Aid">First Aid</MenuItem>
+                                    </Select>
+                                </FormControl>
+                            </Grid>
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <FormControl fullWidth size="small">
+                                    <InputLabel>Status</InputLabel>
+                                    <Select
+                                        label="Status"
+                                        defaultValue="AVAILABLE"
+                                        {...register('status')}
+                                    >
+                                        <MenuItem value="AVAILABLE">Available</MenuItem>
+                                        <MenuItem value="LOW_STOCK">Low Stock</MenuItem>
+                                        <MenuItem value="OUT_OF_STOCK">Out of Stock</MenuItem>
+                                    </Select>
+                                </FormControl>
+                            </Grid>
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <TextField
+                                    fullWidth
+                                    label="Stock"
+                                    type="number"
+                                    {...register('stock', { required: true })}
+                                    size="small"
+                                />
+                            </Grid>
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <TextField
+                                    fullWidth
+                                    label="Unit"
+                                    {...register('unit', { required: true })}
+                                    size="small"
+                                />
+                            </Grid>
+                            <Grid size={{ xs: 12 }}>
+                                <TextField
+                                    fullWidth
+                                    label="Image URL"
+                                    placeholder="https://..."
+                                    {...register('imageUrl')}
+                                    size="small"
+                                />
+                            </Grid>
+                            <Grid size={{ xs: 12 }}>
+                                <TextField
+                                    fullWidth
+                                    label="Description"
+                                    multiline
+                                    rows={3}
+                                    {...register('description')}
+                                    size="small"
+                                />
+                            </Grid>
+                        </Grid>
+                    </DialogContent>
+                    <DialogActions sx={{ p: 2 }}>
+                        <Button onClick={() => setIsModalOpen(false)}>Cancel</Button>
+                        <Button type="submit" variant="contained" color="primary">Save Changes</Button>
+                    </DialogActions>
+                </form>
+            </Dialog>
+        </Box>
     );
 }

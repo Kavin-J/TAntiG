@@ -4,8 +4,7 @@ import { requisitionService } from '../../services/requisitionService';
 import type { Requisition } from '../../types';
 import {
     Box, Typography, Card, CardContent, Chip,
-    Button, CircularProgress, Grid, Paper, Stack,
-    Container
+    Button, CircularProgress, Grid, Paper
 } from '@mui/material';
 import {
     AccessTime as ClockIcon,

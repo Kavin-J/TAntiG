@@ -36,6 +36,8 @@ function App() {
           {/* Approver Routes */}
           <Route element={<ProtectedRoute allowedRoles={['APPROVER']} />}>
             <Route path="/approver" element={<ApproverDashboard />} />
+            <Route path="/approver/equipment" element={<EquipmentManagementPage />} />
+            <Route path="/approver/users" element={<UserManagementPage />} />
             <Route path="/approver/request/:id" element={<RequestDetailPage />} />
             <Route path="/approver/history" element={<ApproverHistory />} />
           </Route>

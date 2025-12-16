@@ -1,13 +1,27 @@
 import { useEffect, useState } from 'react';
 import { authService } from '../../features/auth/authService';
 import type { User } from '../../features/auth/types';
-import { Loader2, Search, User as UserIcon, Shield } from 'lucide-react';
-import { cn } from '../../lib/cn';
+import {
+    Box, Typography, TextField, InputAdornment,
+    Table, TableBody, TableCell, TableContainer, TableHead,
+    TableRow, Paper, Avatar, Chip, CircularProgress,
+    Button
+} from '@mui/material';
+import {
+    Search as SearchIcon,
+    Person as UserIcon,
+    Security as ShieldIcon
+} from '@mui/icons-material';
+
+import { useAppSelector } from '../../store/hooks'; // Import hook
 
 export default function UserManagementPage() {
     const [users, setUsers] = useState<User[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
+
+    // Get current user to determine permissions
+    const { user: currentUser } = useAppSelector((state) => state.auth);
 
     useEffect(() => {
         const fetchUsers = async () => {
@@ -24,86 +38,124 @@ export default function UserManagementPage() {
         fetchUsers();
     }, []);
 
-    const filteredUsers = users.filter(user =>
-        user.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        user.username.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const filteredUsers = users.filter(user => {
+        // Search filter
+        const matchesSearch = user.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            user.username.toLowerCase().includes(searchQuery.toLowerCase());
+
+        // Role visibility filter
+        // Admin sees everyone
+        if (currentUser?.role === 'ADMIN') return matchesSearch;
+
+        // Approver sees Staff and other Approvers, but NOT Admins
+        if (currentUser?.role === 'APPROVER') {
+            return matchesSearch && user.role !== 'ADMIN';
+        }
+
+        return matchesSearch;
+    });
+
+    // Helper to check if current user can edit target user
+    const canEditUser = (targetUser: User) => {
+        if (currentUser?.role === 'ADMIN') return true;
+        if (currentUser?.role === 'APPROVER') {
+            // Approver can only edit STAFF
+            return targetUser.role === 'STAFF';
+        }
+        return false;
+    };
 
     return (
-        <div className="space-y-6">
-            <div>
-                <h1 className="text-2xl font-bold text-slate-800">User Management</h1>
-                <p className="text-slate-500">View and manage system users and roles.</p>
-            </div>
+        <Box sx={{ mb: 4 }}>
+            <Box sx={{ mb: 4 }}>
+                <Typography variant="h4" fontWeight="bold">User Management</Typography>
+                <Typography variant="body1" color="text.secondary">View and manage system users and roles.</Typography>
+            </Box>
 
             {/* Search */}
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm relative">
-                <Search className="absolute left-7 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
-                <input
-                    type="text"
+            <Paper sx={{ p: 2, mb: 4, borderRadius: 2 }} elevation={0} variant="outlined">
+                <TextField
+                    fullWidth
                     placeholder="Search users..."
-                    className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition-all"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon color="action" />
+                            </InputAdornment>
+                        ),
+                    }}
+                    size="small"
                 />
-            </div>
+            </Paper>
 
             {loading ? (
-                <div className="flex justify-center py-12">
-                    <Loader2 className="w-8 h-8 text-primary-500 animate-spin" />
-                </div>
+                <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+                    <CircularProgress />
+                </Box>
             ) : (
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-slate-200">
-                            <thead className="bg-slate-50">
-                                <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">User</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Role</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
-                                    <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-slate-200">
-                                {filteredUsers.map((user) => (
-                                    <tr key={user.id} className="hover:bg-slate-50">
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <div className="flex items-center">
-                                                <div className="h-10 w-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
-                                                    {user.avatarUrl ? <img src={user.avatarUrl} alt="" className="h-10 w-10 rounded-full" /> : <UserIcon className="w-5 h-5" />}
-                                                </div>
-                                                <div className="ml-4">
-                                                    <div className="text-sm font-medium text-slate-900">{user.fullName}</div>
-                                                    <div className="text-xs text-slate-500">@{user.username}</div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <span className={cn(
-                                                "px-2 inline-flex text-xs leading-5 font-semibold rounded-full border items-center",
-                                                user.role === 'ADMIN' ? "bg-purple-50 text-purple-700 border-purple-100" :
-                                                    user.role === 'APPROVER' ? "bg-blue-50 text-blue-700 border-blue-100" :
-                                                        "bg-slate-50 text-slate-700 border-slate-100"
-                                            )}>
-                                                <Shield className="w-3 h-3 mr-1" />
-                                                {user.role}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                                Active
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <button className="text-slate-400 hover:text-slate-600 cursor-not-allowed">Edit</button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                <TableContainer component={Paper} elevation={0} variant="outlined" sx={{ borderRadius: 2 }}>
+                    <Table sx={{ minWidth: 650 }}>
+                        <TableHead sx={{ bgcolor: 'grey.50' }}>
+                            <TableRow>
+                                <TableCell>User</TableCell>
+                                <TableCell>Role</TableCell>
+                                <TableCell>Status</TableCell>
+                                <TableCell align="right">Actions</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {filteredUsers.map((user) => (
+                                <TableRow key={user.id} sx={{ '&:hover': { bgcolor: 'grey.50' } }}>
+                                    <TableCell>
+                                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                            <Avatar
+                                                src={user.avatarUrl}
+                                                sx={{ mr: 2, bgcolor: 'grey.100', color: 'text.secondary' }}
+                                            >
+                                                <UserIcon />
+                                            </Avatar>
+                                            <Box>
+                                                <Typography variant="body2" fontWeight="600">{user.fullName}</Typography>
+                                                <Typography variant="caption" color="text.secondary">@{user.username}</Typography>
+                                            </Box>
+                                        </Box>
+                                    </TableCell>
+                                    <TableCell>
+                                        <Chip
+                                            icon={<ShieldIcon fontSize="small" />}
+                                            label={user.role}
+                                            size="small"
+                                            variant="outlined"
+                                            color={user.role === 'ADMIN' ? 'secondary' : user.role === 'APPROVER' ? 'primary' : 'default'}
+                                            sx={{ fontWeight: 600 }}
+                                        />
+                                    </TableCell>
+                                    <TableCell>
+                                        <Chip
+                                            label="Active"
+                                            size="small"
+                                            color="success"
+                                            variant="outlined" // soft
+                                            sx={{ bgcolor: 'success.50', color: 'success.dark', border: 'none', fontWeight: 600 }}
+                                        />
+                                    </TableCell>
+                                    <TableCell align="right">
+                                        <Button
+                                            size="small"
+                                            disabled={!canEditUser(user)}
+                                            sx={{ color: !canEditUser(user) ? 'text.disabled' : 'primary.main' }}
+                                        >
+                                            Edit
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
             )}
-        </div>
+        </Box>
     );
 }
